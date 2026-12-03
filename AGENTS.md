@@ -2,11 +2,14 @@
 
 ## Purpose
 
-Munin is an Ada library for ....
+Mic_Array streams audio of a four-microphone I2S array on EMW3165
+(STM32F411 + BCM43362) by UDP. The root crate is a target independent
+library (packet format), `firmware/` is the Ravenscar firmware crate.
 
 ## Repository Map
 
-- `source/`: Core library logic (`Mic_Array.*` packages)
+- `source/`: Target independent library (`Mic_Array.*` packages)
+- `firmware/`: Firmware crate for EMW3165 (`alr -C firmware build`)
 - `testsuite/`: Separate test suite crate
 - `config/`: Build-time configuration artifacts written by Alire (do not edit manually)
 - `.obj/`, `.lib/`: Build outputs (do not edit manually)

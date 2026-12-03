@@ -3,15 +3,12 @@
 --  SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 ------------------------------------------------------------------
 
+--  Target independent part of the microphone array: packet format, etc.
+--  The firmware is in the `firmware` crate.
+
 with "config/mic_array_config.gpr";
 
-with "runtime_build.gpr";
-with "ravenscar_build.gpr";
-
 project Mic_Array is
-
-   for Target use runtime_build'Target;
-   for Runtime ("Ada") use runtime_build'Runtime ("Ada");
 
    for Library_Name use "mic_array";
    for Library_Version use Project'Library_Name & ".so." & Mic_Array_Config.Crate_Version;
@@ -37,15 +34,5 @@ project Mic_Array is
    package Install is
       for Artifacts (".") use ("share");
    end Install;
-
-   package Linker is
-     for Switches ("Ada") use Runtime_Build.Linker_Switches;
-   end Linker;
-
-   package Ide is
-      for Program_Host use "localhost:4242";
-      for Communication_Protocol use "remote";
-      for Connection_Tool use "st-util";
-   end Ide;
 
 end Mic_Array;

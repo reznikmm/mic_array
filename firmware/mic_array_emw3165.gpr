@@ -1,0 +1,71 @@
+--  SPDX-FileCopyrightText: 2026 Max Reznik <reznikmm@gmail.com>
+--
+--  SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+----------------------------------------------------------------
+
+with "config/mic_array_emw3165_config.gpr";
+
+with "runtime_build.gpr";
+with "ravenscar_build.gpr";
+
+project Mic_Array_EMW3165 is
+
+   for Target use runtime_build'Target;
+   for Runtime ("Ada") use runtime_build'Runtime ("Ada");
+
+   for Source_Dirs use ("src/", "config/");
+   for Object_Dir use "obj/" & Mic_Array_EMW3165_Config.Build_Profile;
+   for Create_Missing_Dirs use "True";
+   for Exec_Dir use "bin";
+   for Main use ("mic_array_emw3165.adb");
+
+   WiFi_SSID     := external ("WIFI_SSID", "guest");
+   WiFi_Password := external ("WIFI_PASSWORD", "guest123");
+   --  WiFi network credentials, see src/wifi_credentials.ads
+
+   Target_Host := external ("MIC_ARRAY_HOST", "192.168.1.10");
+   Target_Port := external ("MIC_ARRAY_PORT", "5000");
+   --  UDP destination of audio, see src/stream_target.ads
+
+   package Compiler is
+      for Default_Switches ("Ada") use
+        Mic_Array_EMW3165_Config.Ada_Compiler_Switches;
+
+      for Switches ("wifi_credentials.adb") use
+        Mic_Array_EMW3165_Config.Ada_Compiler_Switches &
+        ("-gnateDWIFI_SSID=""" & WiFi_SSID & """",
+         "-gnateDWIFI_PASSWORD=""" & WiFi_Password & """",
+         "-gno-record-gcc-switches");
+      --  Don't keep the password in DW_AT_producer of the debug info
+
+      for Switches ("stream_target.adb") use
+        Mic_Array_EMW3165_Config.Ada_Compiler_Switches &
+        ("-gnateDMIC_ARRAY_HOST=""" & Target_Host & """",
+         "-gnateDMIC_ARRAY_PORT=" & Target_Port);
+   end Compiler;
+
+   package Binder is
+      for Switches ("Ada") use ("-Es"); --  Symbolic traceback
+   end Binder;
+
+   package Install is
+      for Artifacts (".") use ("share");
+   end Install;
+
+   package Linker is
+      for Default_Switches ("ada") use
+        Runtime_Build.Linker_Switches &
+        ("-Wl,-Map=map.txt",
+         "-Wl,--gc-sections",
+         "-Wl,--defsym=__stack_size=0x2000");
+   end Linker;
+
+   package Ide is
+      for Program_Host use "localhost:4242";
+      for Communication_Protocol use "remote";
+      for Connection_Tool use "openocd";
+      for Connection_Config_Files use
+        ("interface/stlink.cfg", "target/stm32f4x.cfg");
+   end Ide;
+
+end Mic_Array_EMW3165;

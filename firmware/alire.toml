@@ -1,0 +1,76 @@
+# SPDX-FileCopyrightText: 2026 Max Reznik <reznikmm@gmail.com>
+#
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+
+name = "mic_array_emw3165"
+description = "Microphone array firmware for EMW3165 (STM32F411/BCM43362)"
+version = "0.1.0-dev"
+
+authors = ["Max Reznik"]
+maintainers = ["Max Reznik <reznikmm@gmail.com>"]
+maintainers-logins = ["reznikmm"]
+licenses = "Apache-2.0 WITH LLVM-exception"
+website = "https://github.com/reznikmm/mic_array"
+tags = []
+
+executables = ["mic_array_emw3165"]
+
+[build-switches]
+"*".Ada_Version = "Ada2022"
+development.optimization = ["-O0"]
+development.style_checks = ["-gnaty", "-gnaty-B"]
+development.contracts = "Yes"
+"*".debug_info = "Yes"
+
+[configuration]
+generate_ada = false
+generate_c = false
+
+[[depends-on]]
+mic_array = "*"
+light_tasking_stm32f4xx = "^16.0.0-dev"
+aa_stm32_drivers = "~0.1.0"
+gnat_arm_elf = "^16.1.0"
+enet_bcm43362 = "~0.1.0-dev"
+a0b_callbacks = "~0.2.0"
+cortex_m = "^1.0.0"
+hal = "^1.0.0"
+
+[build-profiles]
+"*" = "development"
+
+[[pins]]
+mic_array = { path = ".." }
+# Needs continuous I2S capture (Start_Continuous_Reading) of aa_stm32_drivers
+aa_stm32_drivers = { url = "https://github.com/reznikmm/aa_stm32_drivers" }
+light_tasking_stm32f4xx = { url = "https://github.com/reznikmm/community-bb-runtimes", subdir = "light-tasking-stm32f4xx", branch = "16.0.0" }
+enet_bcm43362 = { url = "https://github.com/reznikmm/sdpcm", subdir = "enet_bcm43362", branch = "topic/sdio" }
+enet = { url = "https://github.com/reznikmm/ada-enet", branch = "topic/headroom" }
+
+[[actions]]
+type = "post-build"
+command = ["arm-eabi-objcopy", "-Obinary", "mic_array_emw3165", "mic_array_emw3165.bin"]
+directory = "bin"
+
+[configuration.values]
+aa_stm32_drivers.aa_mcu = "stm32f411"
+enet.Default_Random = "none"
+
+light_tasking_stm32f4xx.MCU_Sub_Family      = "F411"
+# Configure a 26 MHz HSE crystal oscillator
+light_tasking_stm32f4xx.HSE_Clock_Frequency = 26_000_000
+
+# Select the PLL as the SYSCLK source, driven from HSE
+light_tasking_stm32f4xx.SYSCLK_Src = "PLL"
+light_tasking_stm32f4xx.PLL_Src = "HSE"
+
+# fVCO = 26 MHz * 100 / 13 = 200 MHz, SYSCLK = fVCO / 2 = 100 MHz.
+# Keep Audio.CPU_Frequency in sync with SYSCLK.
+light_tasking_stm32f4xx.PLL_M_Div = 13
+light_tasking_stm32f4xx.PLL_N_Mul = 100
+light_tasking_stm32f4xx.PLL_P_Div = "DIV2"
+
+# Configure the AHB, APB1 and APB2 prescalers
+light_tasking_stm32f4xx.AHB_Pre  = "DIV1"
+light_tasking_stm32f4xx.APB1_Pre = "DIV2"
+light_tasking_stm32f4xx.APB2_Pre = "DIV1"

@@ -16,6 +16,8 @@ jobs:
       run: alr build
     - name: Build project and run tests
       run: alr test
+    - name: Build firmware
+      run: alr -C firmware build
     - name: Dump log
       if: ${{ failure() }}
       run: cat alire/alr_test_local.log
