@@ -16,6 +16,8 @@ jobs:
       run: alr build
     - name: Build project and run tests
       run: alr test
+    - name: Build receiver
+      run: alr -C receiver build
     - name: Build firmware
       run: alr -C firmware build
     - name: Dump log

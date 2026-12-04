@@ -64,6 +64,8 @@ microphone).
 - `source/` - target independent library units: packet format
   (`Mic_Array.Packets`), IPv4 address parsing
 - `firmware/` - firmware crate for EMW3165 (`mic_array_emw3165`)
+- `receiver/` - host program that receives the stream and writes a WAV file
+  (`mic_array_receiver`)
 - `testsuite/` - separate Alire crate for tests of the library
 - `AGENTS.md` - repository-specific instructions for coding agents
 
@@ -88,6 +90,22 @@ alr -C firmware build -- -s
 
 The firmware prints progress and statistics (packets, lost packets, dropped
 packets, capture restarts) to USART2 (PA2/PA3, 115200).
+
+## Receiver
+
+`mic_array_receiver` listens on a UDP port and writes a 4-channel 24-bit WAV
+file (channel N is microphone N) at the sample rate of the first packet:
+
+```sh
+alr -C receiver build
+receiver/bin/mic_array_receiver 5000 record.wav
+```
+
+Press Ctrl-C to stop: the receiver then writes the actual lengths to the WAV
+header. If it is killed otherwise, the lengths stay 0xFFFF_FFFF, which most
+tools read as "until the end of file". Lost packets (up to 1 s in a row) are
+replaced with silence, late and duplicate packets are dropped. Capture
+restarts, lost packets and changes of the bus offset are reported to stderr.
 
 ## Packet format
 

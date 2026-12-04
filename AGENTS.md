@@ -10,6 +10,7 @@ library (packet format), `firmware/` is the Ravenscar firmware crate.
 
 - `source/`: Target independent library (`Mic_Array.*` packages)
 - `firmware/`: Firmware crate for EMW3165 (`alr -C firmware build`)
+- `receiver/`: Host program writing the UDP stream to a WAV file (`alr -C receiver build`)
 - `testsuite/`: Separate test suite crate
 - `config/`: Build-time configuration artifacts written by Alire (do not edit manually)
 - `.obj/`, `.lib/`: Build outputs (do not edit manually)
